@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TokoKita 🛍️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand:      #6366f1;
+      --brand-dark: #4f46e5;
+      --brand-light:#eef2ff;
+      --accent:     #f97316;
+      --text:       #18181b;
+      --muted:      #71717a;
+      --bg:         #fafafa;
+      --white:      #ffffff;
+      --border:     #e4e4e7;
+      --r:          12px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+    button { cursor: pointer; font-family: inherit; border: none; background: none; }
+    ul { list-style: none; }
+
+    /* NAV */
+    .nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-inner {
+      max-width: 1160px; margin: 0 auto;
+      display: flex; align-items: center; gap: 1rem;
+      padding: 0.9rem 1.5rem;
+    }
+    .logo { font-size: 1.3rem; font-weight: 700; flex-shrink: 0; }
+    .logo em { font-style: normal; color: var(--brand); }
+    .search {
+      flex: 1; display: flex;
+      background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 999px; overflow: hidden;
+      transition: border-color .2s;
+    }
+    .search:focus-within { border-color: var(--brand); background: #fff; }
+    .search input {
+      flex: 1; border: none; outline: none; background: transparent;
+      padding: 0.5rem 1.1rem; font-size: 14px; font-family: inherit;
+    }
+    .search button {
+      background: var(--brand); color: #fff;
+      padding: 0 1.1rem; font-size: 15px;
+      transition: background .2s;
+    }
+    .search button:hover { background: var(--brand-dark); }
+    .nav-icons { display: flex; gap: 4px; }
+    .nav-icon {
+      position: relative; width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 10px; font-size: 18px;
+      transition: background .15s;
+    }
+    .nav-icon:hover { background: var(--bg); }
+    .dot {
+      position: absolute; top: 6px; right: 6px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent); border: 2px solid #fff;
+      display: none;
+    }
+    .dot.show { display: block; }
+
+    /* CATS */
+    .cats-bar {
+      max-width: 1160px; margin: 0 auto;
+      display: flex; gap: 4px; overflow-x: auto;
+      padding: 0 1.5rem 0.75rem;
+      scrollbar-width: none;
+    }
+    .cats-bar::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      white-space: nowrap; padding: 5px 14px;
+      border-radius: 999px; font-size: 13px; font-weight: 500;
+      border: 1.5px solid var(--border); color: var(--muted);
+      transition: all .15s; cursor: pointer;
+    }
+    .cat-pill:hover { border-color: var(--brand); color: var(--brand); }
+    .cat-pill.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    /* HERO */
+    .hero {
+      max-width: 1160px; margin: 0 auto;
+      padding: 1.5rem;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 640px) { .hero { grid-template-columns: 1fr; } }
+    .hero-main {
+      background: linear-gradient(135deg, #4f46e5, #818cf8);
+      border-radius: 20px; padding: 2.25rem;
+      color: #fff; display: flex; flex-direction: column; gap: 1rem;
+      min-height: 220px;
+    }
+    .hero-tag {
+      font-size: 12px; font-weight: 600; letter-spacing: .5px;
+      background: rgba(255,255,255,.15); border-radius: 999px;
+      padding: 4px 12px; display: inline-block; width: fit-content;
+    }
+    .hero-main h1 { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 700; line-height: 1.25; }
+    .hero-main h1 span { color: #fde68a; }
+    .hero-main p { font-size: 14px; opacity: .8; }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fff; color: var(--brand);
+      padding: 0.6rem 1.25rem; border-radius: 999px;
+      font-size: 14px; font-weight: 700; width: fit-content;
+      transition: transform .15s;
+    }
+    .hero-cta:hover { transform: translateY(-1px); }
+    .hero-side { display: flex; flex-direction: column; gap: 1rem; }
+    .hero-mini {
+      border-radius: 16px; padding: 1.4rem 1.5rem;
+      flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; transition: transform .15s;
+    }
+    .hero-mini:hover { transform: scale(1.01); }
+    .hero-mini.orange { background: #fff7ed; border: 1.5px solid #fed7aa; }
+    .hero-mini.green  { background: #f0fdf4; border: 1.5px solid #bbf7d0; }
+    .mini-label {
+      font-size: 11px; font-weight: 700; letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+    .hero-mini.orange .mini-label { color: var(--accent); }
+    .hero-mini.green  .mini-label { color: #16a34a; }
+    .hero-mini h3 { font-size: 15px; font-weight: 700; margin: 4px 0; }
+    .hero-mini p { font-size: 12px; color: var(--muted); }
+    .mini-arrow { font-size: 13px; font-weight: 700; margin-top: 0.75rem; }
+    .hero-mini.orange .mini-arrow { color: var(--accent); }
+    .hero-mini.green  .mini-arrow { color: #16a34a; }
+
+    /* SECTION */
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 1.5rem 2rem; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .sec-title { font-size: 1.05rem; font-weight: 700; }
+    .link-more { font-size: 13px; font-weight: 600; color: var(--brand); }
+    .link-more:hover { text-decoration: underline; }
+
+    /* KATEGORI IKON */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 0.6rem;
+    }
+    .cat-card {
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: var(--r); padding: 0.85rem 0.5rem;
+      text-align: center; cursor: pointer;
+      transition: border-color .15s, transform .15s;
+    }
+    .cat-card:hover { border-color: var(--brand); transform: translateY(-2px); }
+    .cat-card span { font-size: 1.8rem; display: block; margin-bottom: 4px; }
+    .cat-card p { font-size: 11.5px; font-weight: 600; color: var(--text); }
+
+    /* PRODUK */
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 0.75rem;
+    }
+    .prod-card {
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: var(--r); overflow: hidden;
+      cursor: pointer; transition: box-shadow .2s, transform .2s;
+    }
+    .prod-card:hover { box-shadow: 0 8px 24px rgba(99,102,241,.12); transform: translateY(-3px); }
+    .prod-img {
+      position: relative; background: #f4f4f5;
+      aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem;
+    }
+    .prod-label {
+      position: absolute; top: 8px; left: 8px;
+      font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 6px;
+    }
+    .prod-label.disc { background: #fef2f2; color: #dc2626; }
+    .prod-label.new  { background: #f0fdf4; color: #16a34a; }
+    .prod-fav {
+      position: absolute; top: 8px; right: 8px;
+      background: #fff; border: 1.5px solid var(--border);
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; transition: all .15s;
+    }
+    .prod-fav:hover { border-color: #f43f5e; }
+    .prod-fav.on { border-color: #f43f5e; }
+    .prod-body { padding: 0.75rem; }
+    .prod-name {
+      font-size: 13px; font-weight: 500; line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; margin-bottom: 5px;
+    }
+    .prod-stars { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .prod-stars .s { color: #f59e0b; }
+    .prod-price-row { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+    .price-now { font-size: 15px; font-weight: 700; color: var(--brand); }
+    .price-was { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+    .price-off {
+      font-size: 11px; font-weight: 700; color: #dc2626;
+      background: #fef2f2; border-radius: 4px; padding: 1px 5px;
+    }
+    .prod-foot { padding: 0.6rem 0.75rem; border-top: 1px solid var(--border); }
+    .btn-add {
+      width: 100%; background: var(--brand-light); color: var(--brand);
+      border-radius: 8px; padding: 0.45rem;
+      font-size: 13px; font-weight: 700;
+      transition: background .15s, color .15s;
+    }
+    .btn-add:hover { background: var(--brand); color: #fff; }
+
+    /* STRIPS */
+    .strips {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.75rem; margin-bottom: 2rem;
+    }
+    @media (max-width: 600px) { .strips { grid-template-columns: 1fr; } }
+    .strip {
+      border-radius: var(--r); padding: 1rem 1.1rem;
+      display: flex; align-items: center; gap: 0.75rem;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+    }
+    .strip-icon { font-size: 1.6rem; flex-shrink: 0; }
+    .strip strong { display: block; font-size: 13px; font-weight: 700; }
+    .strip span { font-size: 12px; color: var(--muted); }
+
+    /* LOAD MORE */
+    .load-more {
+      display: block; margin: 1.25rem auto 0; width: fit-content;
+      padding: 0.65rem 2rem; border-radius: 999px;
+      border: 1.5px solid var(--border); font-size: 14px; font-weight: 600;
+      color: var(--text); transition: border-color .15s, color .15s;
+    }
+    .load-more:hover { border-color: var(--brand); color: var(--brand); }
+
+    /* CART */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.35);
+      z-index: 200; opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .overlay.open { opacity: 1; pointer-events: all; }
+    .drawer {
+      position: fixed; top: 0; right: 0; height: 100%;
+      width: min(380px, 100vw);
+      background: var(--white); z-index: 201;
+      display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform .3s cubic-bezier(.4,0,.2,1);
+      box-shadow: -2px 0 24px rgba(0,0,0,.1);
+    }
+    .overlay.open .drawer { transform: none; }
+    .drawer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--border);
+    }
+    .drawer-head h2 { font-size: 15px; font-weight: 700; }
+    .drawer-close { font-size: 18px; color: var(--muted); padding: 4px 8px; border-radius: 8px; }
+    .drawer-close:hover { background: var(--bg); }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 1rem 1.25rem; }
+    .empty-cart { text-align: center; padding: 3rem 0; color: var(--muted); }
+    .empty-cart div { font-size: 3rem; margin-bottom: 0.5rem; }
+    .cart-row {
+      display: flex; gap: 0.75rem; align-items: flex-start;
+      padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+    }
+    .cart-emoji { font-size: 2rem; background: var(--bg); border-radius: 10px; padding: 0.45rem; flex-shrink: 0; }
+    .cart-info { flex: 1; }
+    .cart-name { font-size: 13px; font-weight: 500; line-height: 1.4; margin-bottom: 3px; }
+    .cart-price { font-size: 14px; font-weight: 700; color: var(--brand); }
+    .qty-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+    .q-btn {
+      width: 24px; height: 24px; border-radius: 6px;
+      border: 1.5px solid var(--border); font-size: 14px; font-weight: 700;
+      color: var(--muted); transition: all .15s; line-height: 1;
+    }
+    .q-btn:hover { border-color: var(--brand); color: var(--brand); }
+    .q-num { font-size: 14px; font-weight: 700; min-width: 18px; text-align: center; }
+    .rm-btn { color: var(--muted); font-size: 16px; padding: 4px; }
+    .rm-btn:hover { color: #f43f5e; }
+    .drawer-foot { padding: 1.1rem 1.25rem; border-top: 1px solid var(--border); }
+    .total-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 15px; font-weight: 700; margin-bottom: 0.85rem;
+    }
+    .total-row span:last-child { color: var(--brand); }
+    .btn-pay {
+      width: 100%; background: var(--brand); color: #fff;
+      border-radius: 999px; padding: 0.8rem;
+      font-size: 15px; font-weight: 700;
+      transition: background .2s, transform .1s;
+    }
+    .btn-pay:hover { background: var(--brand-dark); }
+    .btn-pay:active { transform: scale(.98); }
+
+    /* TOAST */
+    .toasts {
+      position: fixed; bottom: 1.25rem; right: 1.25rem;
+      display: flex; flex-direction: column; gap: 0.4rem; z-index: 300;
+    }
+    .t {
+      background: #18181b; color: #fff;
+      padding: 0.6rem 1rem; border-radius: 10px;
+      font-size: 13px; font-weight: 500;
+      animation: up .2s ease;
+    }
+    @keyframes up { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+
+    /* FOOTER */
+    .footer { background: #18181b; color: #a1a1aa; margin-top: 2rem; }
+    .footer-inner {
+      max-width: 1160px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 2rem; padding: 2.5rem 1.5rem 1.5rem;
+    }
+    .f-logo { font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; }
+    .f-logo em { font-style: normal; color: var(--brand); }
+    .f-desc { font-size: 13px; line-height: 1.7; }
+    .f-col h5 { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 0.6rem; }
+    .f-col li + li { margin-top: 0.35rem; }
+    .f-col a { font-size: 13px; color: #71717a; transition: color .15s; }
+    .f-col a:hover { color: #fff; }
+    .f-bottom {
+      border-top: 1px solid #27272a;
+      text-align: center; padding: 1rem; font-size: 12px; color: #52525b;
+    }
+
+    @media (max-width: 768px) {
+      .nav-inner { padding: 0.7rem 1rem; }
+      .prod-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav-inner">
+    <!-- Ganti nama toko -->
+    <a href="#" class="logo"><em>Daily</em>store 🛍️</a>
+    <div class="search">
+      <input id="q" type="text" placeholder="vibes mood kita gimana hari ini?" />
+      <button onclick="doSearch()">🔍</button>
+    </div>
+    <div class="nav-icons">
+      <button class="nav-icon" onclick="openCart()" title="Keranjang">
+        🛒<span class="dot" id="cartDot"></span>
+      </button>
+      <button class="nav-icon" onclick="toast('❤️ ' + wishlist.length + ' produk favorit kamu')" title="Favorit">❤️</button>
+      <button class="nav-icon" onclick="toast('👤 Fitur akun segera hadir!')" title="Akun">👤</button>
+    </div>
+  </div>
+  <!-- Pills kategori -->
+  <div class="cats-bar" id="pillBar"></div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-main">
+    <div class="hero-tag">✨ koleksi terbaru 2025</div>
+    <!-- Ganti headline -->
+    <h1>Belanja makin <span>hemat</span>, hidup makin <span>ngevibes</span> 🎉</h1>
+    <p>Ribuan produk pilihan, pengiriman kilat ke seluruh Indonesia biar mood kamu tetap kece.</p>
+    <a href="#prods" class="hero-cta">Lihat sekarang →</a>
+  </div>
+  <div class="hero-side">
+    <div class="hero-mini orange" onclick="filterCat('semua')">
+      <div>
+        <div class="mini-label">⚡ Flash Sale</div>
+        <!-- Ganti teks promo -->
+        <h3>Diskon sampai 99%!</h3>
+        <p>Hari ini aja, yakin gak mau?.</p>
+      </div>
+      <div class="mini-arrow">Lihat nih apa yang lagi promo hits →</div>
+    </div>
+    <div class="hero-mini green" onclick="filterCat('semua')">
+      <div>
+        <div class="mini-label">🆕 Baru masuk</div>
+        <!-- Ganti teks promo -->
+        <h3>Ada new produk minggu ini</h3>
+        <p>Jadi yang pertama nyobain biar gak fomo!</p>
+      </div>
+      <div class="mini-arrow">Eksplor →</div>
+    </div>
+  </div>
+</div>
+
+<!-- KEUNGGULAN -->
+<div class="wrap">
+  <div class="strips">
+    <!-- Ganti keunggulan toko -->
+    <div class="strip"><span class="strip-icon">🚚</span><div><strong>Gratis ongkir</strong><span>min. belanja Rp 100rb</span></div></div>
+    <div class="strip"><span class="strip-icon">↩️</span><div><strong>Retur gampang</strong><span>7 hari, no ribet</span></div></div>
+    <div class="strip"><span class="strip-icon">🔒</span><div><strong>100% aman</strong><span>transaksi terlindungi</span></div></div>
+  </div>
+
+  <!-- KATEGORI -->
+  <div class="sec-head" id="categories">
+    <div class="sec-title">🗂️ Kategori</div>
+    <a href="#" class="link-more">lihat semua →</a>
+  </div>
+  <div class="cat-grid" id="catGrid"></div>
+</div>
+
+<!-- PRODUK -->
+<div class="wrap" id="prods">
+  <div class="sec-head">
+    <div class="sec-title" id="prodTitle">Lagi populer loh Gen Z </div>
+    <select id="sortSel" onchange="doSort()" style="font-size:13px;padding:5px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;color:var(--text);outline:none;">
+      <option value="">urutkan</option>
+      <option value="low">harga: murah dulu</option>
+      <option value="high">harga: mahal dulu</option>
+      <option value="top">rating tertinggi</option>
+    </select>
+  </div>
+  <div class="prod-grid" id="prodGrid"></div>
+  <button class="load-more" id="loadBtn" onclick="loadMore()">muat lebih banyak ↓</button>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <!-- Ganti nama & deskripsi toko -->
+      <div class="f-logo"><em>Daily</em>store 🛍️</div>
+      <p class="f-desc">Platform belanja yang kece, murah, dan terpercaya. Yuk belanja setiap hari!</p>
+    </div>
+    <div class="f-col">
+      <h5>Tentang</h5>
+      <ul>
+        <li><a href="#">Siapa daily store?</a></li>
+        <li><a href="#">Karir daily store?</a></li>
+        <li><a href="#">Blog daily store?</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h5>Bantuan</h5>
+      <ul>
+        <li><a href="#">Cara belanja ala Gen Z</a></li>
+        <li><a href="#">Retur & refund</a></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h5>Hubungi</h5>
+      <ul>
+        <!-- Ganti kontak -->
+        <li><a href="#">📞 0812-3456-7890</a></li>
+        <li><a href="#">✉️ halo@tokokita.id</a></li>
+        <li><a href="#">💬 Live chat</a></li>
+      </ul>
+    </div>
+  </div>
+  <!-- Ganti nama toko -->
+  <div class="f-bottom">© 2025 TokoKita · dibuat dengan ❤️ di Indonesia</div>
+</footer>
+
+<!-- CART -->
+<div class="overlay" id="ov" onclick="closeCart(event)">
+  <div class="drawer">
+    <div class="drawer-head">
+      <h2>Keranjang kamu 🛒</h2>
+      <button class="drawer-close" onclick="closeCart()">✕</button>
+    </div>
+    <div class="drawer-body" id="dBody"></div>
+    <div class="drawer-foot" id="dFoot" style="display:none">
+      <div class="total-row"><span>Total</span><span id="dTotal">Rp 0</span></div>
+      <button class="btn-pay" onclick="checkout()">Bayar sekarang 🎉</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ——— DATA KATEGORI ——— */
+const CATS = [
+  { id:'semua',      name:'Semua',      e:'🏪' },
+  { id:'fashion',    name:'Fashion',    e:'👗' },
+  { id:'elektronik', name:'Elektronik', e:'📱' },
+  { id:'makanan',    name:'Makanan',    e:'🍜' },
+  { id:'kecantikan', name:'Kecantikan', e:'💄' },
+  { id:'olahraga',   name:'Olahraga',   e:'⚽' },
+  { id:'rumah',      name:'Rumah',      e:'🏠' },
+  { id:'buku',       name:'Buku',       e:'📚' },
+];
+
+/* ——— DATA PRODUK — edit sesuka hati ——— */
+const PRODS = [
+  { id:1,  name:'baju bola argentina',           cat:'fashion',    price:895000, was:980000, r:4.8, rv:234,  e:'👔', label:'disc' },
+  { id:2,  name:'Iphone 17 Pro Max 256',    cat:'elektronik', price:8999000,was:9500000,r:4.7, rv:891,  e:'📱', label:'disc' },
+  { id:3,  name:'Mie Goreng Bumbu adalah pokoknya',       cat:'makanan',    price:155000,  was:0,      r:4.9, rv:1203, e:'🍜', label:'' },
+  { id:4,  name:'Serum Vitamin G Anti-ghosting',     cat:'kecantikan', price:999000, was:100999000, r:4.6, rv:567,  e:'💊', label:'disc' },
+  { id:5,  name:'Sepatu Lari dari kenyataan Pro max',     cat:'olahraga',   price:459000, was:0,      r:4.8, rv:445,  e:'👟', label:'new' },
+  { id:6,  name:'Kursi ciio',            cat:'rumah',      price:1250000,was:1800000,r:4.5, rv:312,  e:'🪑', label:'disc' },
+  { id:7,  name:'Novel Bestseller 1989',           cat:'buku',       price:89000,  was:0,      r:4.9, rv:789,  e:'📖', label:'new' },
+  { id:8,  name:'Dress Casual Motif cindirella',        cat:'fashion',    price:215000, was:320000, r:4.7, rv:378,  e:'👗', label:'disc' },
+  { id:9,  name:'TWS Earbuds Noise Cancelling anti budeg',   cat:'elektronik', price:399000, was:599000, r:4.6, rv:654,  e:'🎧', label:'disc' },
+  { id:10, name:'Kopi Arabika Aceh rasa tai luak',               cat:'makanan',    price:75000,  was:0,      r:5.0, rv:234,  e:'☕', label:'new' },
+  { id:11, name:'Maskara airmataproof',              cat:'kecantikan', price:95000,  was:0,      r:4.4, rv:445,  e:'💋', label:'' },
+  { id:12, name:'Dumbbell Set beban wni Adjustable',         cat:'olahraga',   price:875000, was:1200000,r:4.7, rv:198,  e:'🏋️', label:'disc' },
+];
+
+const fmt = n => 'Rp ' + n.toLocaleString('id-ID');
+const disc = (w,p) => w ? Math.round((1-p/w)*100) : 0;
+
+let cart = [], wishlist = [], activeCat = 'semua', shown = 8, list = [...PRODS];
+
+/* RENDER PILLS */
+function renderPills() {
+  document.getElementById('pillBar').innerHTML = CATS.map(c =>
+    `<button class="cat-pill ${c.id===activeCat?'on':''}" onclick="filterCat('${c.id}')">${c.e} ${c.name}</button>`
+  ).join('');
+}
+
+/* RENDER CAT GRID */
+function renderCatGrid() {
+  document.getElementById('catGrid').innerHTML = CATS.slice(1).map(c =>
+    `<div class="cat-card" onclick="filterCat('${c.id}')"><span>${c.e}</span><p>${c.name}</p></div>`
+  ).join('');
+}
+
+/* RENDER PRODS */
+function renderProds() {
+  const g = document.getElementById('prodGrid');
+  const slice = list.slice(0, shown);
+  g.innerHTML = slice.length ? slice.map(p => {
+    const d = disc(p.was, p.price);
+    const fav = wishlist.includes(p.id);
+    return `<div class="prod-card">
+      <div class="prod-img">
+        <span>${p.e}</span>
+        ${p.label ? `<div class="prod-label ${p.label}">${p.label==='new'?'Baru':'−'+d+'%'}</div>` : ''}
+        <button class="prod-fav ${fav?'on':''}" onclick="toggleFav(${p.id},this)">${fav?'❤️':'🤍'}</button>
+      </div>
+      <div class="prod-body">
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-stars"><span class="s">${'★'.repeat(Math.round(p.r))}</span>${p.r} (${p.rv.toLocaleString('id-ID')})</div>
+        <div class="prod-price-row">
+          <span class="price-now">${fmt(p.price)}</span>
+          ${d ? `<span class="price-off">−${d}%</span>` : ''}
+          ${p.was ? `<span class="price-was">${fmt(p.was)}</span>` : ''}
+        </div>
+      </div>
+      <div class="prod-foot">
+        <button class="btn-add" onclick="addCart(${p.id})">+ Keranjang</button>
+      </div>
+    </div>`;
+  }).join('') : `<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)">😔 Gak ada produk nih...</div>`;
+  document.getElementById('loadBtn').style.display = list.length > shown ? 'block' : 'none';
+}
+
+/* FILTER & SORT */
+function filterCat(id) {
+  activeCat = id; shown = 8;
+  list = id==='semua' ? [...PRODS] : PRODS.filter(p=>p.cat===id);
+  document.getElementById('sortSel').value = '';
+  document.getElementById('prodTitle').textContent = id==='semua' ? '🔥 Lagi populer' : CATS.find(c=>c.id===id).e+' '+CATS.find(c=>c.id===id).name;
+  renderPills(); renderProds();
+  document.getElementById('prods').scrollIntoView({behavior:'smooth'});
+}
+function doSort() {
+  const v = document.getElementById('sortSel').value;
+  if(v==='low')  list.sort((a,b)=>a.price-b.price);
+  if(v==='high') list.sort((a,b)=>b.price-a.price);
+  if(v==='top')  list.sort((a,b)=>b.r-a.r);
+  if(!v)         list.sort((a,b)=>a.id-b.id);
+  renderProds();
+}
+function loadMore() { shown += 8; renderProds(); }
+function doSearch() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  if(!q) { filterCat('semua'); return; }
+  activeCat='semua'; shown=8;
+  list = PRODS.filter(p=>p.name.toLowerCase().includes(q)||p.cat.includes(q));
+  renderPills(); renderProds();
+  document.getElementById('prods').scrollIntoView({behavior:'smooth'});
+}
+document.getElementById('q').onkeydown = e => e.key==='Enter' && doSearch();
+
+/* CART */
+function addCart(id) {
+  const p = PRODS.find(x=>x.id===id);
+  const ex = cart.find(x=>x.id===id);
+  if(ex) ex.qty++; else cart.push({...p, qty:1});
+  updDot(); renderDrawer();
+  toast('✅ '+p.name+' masuk keranjang!');
+}
+function rmCart(id) { cart=cart.filter(x=>x.id!==id); updDot(); renderDrawer(); }
+function chQty(id,d) {
+  const i=cart.find(x=>x.id===id); if(!i) return;
+  i.qty+=d; if(i.qty<=0) rmCart(id); else { updDot(); renderDrawer(); }
+}
+function updDot() {
+  const t=cart.reduce((s,x)=>s+x.qty,0);
+  document.getElementById('cartDot').className='dot'+(t>0?' show':'');
+}
+function renderDrawer() {
+  const b=document.getElementById('dBody'), f=document.getElementById('dFoot');
+  if(!cart.length) {
+    b.innerHTML=`<div class="empty-cart"><div>🛒</div>Keranjang masih kosong nih~<br>yuk tambahin produk dulu!</div>`;
+    f.style.display='none'; return;
+  }
+  b.innerHTML=cart.map(i=>`<div class="cart-row">
+    <div class="cart-emoji">${i.e}</div>
+    <div class="cart-info">
+      <div class="cart-name">${i.name}</div>
+      <div class="cart-price">${fmt(i.price*i.qty)}</div>
+      <div class="qty-row">
+        <button class="q-btn" onclick="chQty(${i.id},-1)">−</button>
+        <span class="q-num">${i.qty}</span>
+        <button class="q-btn" onclick="chQty(${i.id},+1)">+</button>
+      </div>
+    </div>
+    <button class="rm-btn" onclick="rmCart(${i.id})">✕</button>
+  </div>`).join('');
+  const sum=cart.reduce((s,x)=>s+x.price*x.qty,0);
+  document.getElementById('dTotal').textContent=fmt(sum);
+  f.style.display='block';
+}
+function openCart() { renderDrawer(); document.getElementById('ov').classList.add('open'); document.body.style.overflow='hidden'; }
+function closeCart(e) {
+  if(e&&e.target!==document.getElementById('ov')) return;
+  document.getElementById('ov').classList.remove('open'); document.body.style.overflow='';
+}
+function checkout() {
+  toast('🎉 Makasih udah belanja! Pesanan lagi diproses ya~');
+  cart=[]; updDot(); renderDrawer(); closeCart();
+}
+
+/* WISHLIST */
+function toggleFav(id, btn) {
+  const idx=wishlist.indexOf(id), p=PRODS.find(x=>x.id===id);
+  if(idx>-1) { wishlist.splice(idx,1); btn.innerHTML='🤍'; btn.classList.remove('on'); toast('🤍 Dihapus dari favorit'); }
+  else { wishlist.push(id); btn.innerHTML='❤️'; btn.classList.add('on'); toast('❤️ '+p.name+' masuk favorit!'); }
+}
+
+/* TOAST */
+function toast(msg) {
+  const c=document.getElementById('toasts'), t=document.createElement('div');
+  t.className='t'; t.textContent=msg; c.appendChild(t);
+  setTimeout(()=>t.remove(), 3000);
+}
+
+/* INIT */
+renderPills(); renderCatGrid(); renderProds();
+</script>
+</body>
+</html>
